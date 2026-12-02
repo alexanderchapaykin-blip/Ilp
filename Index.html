@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1b3b44">
+  <title>ilovepilates // Adaptive Pilates OS v4.5</title>
+  <style>
+    :root { 
+      --bg:#f4f7f8; --card:#fff; --head:#1b3b44; --ctrl:#2a525d; --acc:#266873; 
+      --soft:#e6f2f4; --txt:#1e293b; --mut:#64748b; --brd:#dce4e7;
+      --green:#16a34a; --green-bg:#dcfce7;
+      --yellow:#d97706; --yellow-bg:#fef3c7;
+      --red:#dc2626; --red-bg:#fee2e2;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--txt); padding-bottom: 24px; -webkit-tap-highlight-color:transparent; }
+    /* HEADER */
+    header { background:var(--head); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .sub { font-size:11px; color:#9ec5cf; font-weight:700; letter-spacing:.6px; }
+    h1 { font-size:20px; font-weight:800; margin-top:2px; }
+    .ctrls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    select, button, input { font-family:inherit; font-size:13px; border-radius:8px; cursor:pointer; transition: all 0.15s ease; }
+    .h-sel, .h-btn { background:var(--ctrl); color:#fff; border:1px solid #3d6d7a; padding:8px 12px; font-weight:600; }
+    .h-btn.w { background:#fff; color:var(--head); border-color:#fff; }
+    
+    /* LAYOUT */
+    .layout { display:grid; grid-template-columns:295px 1fr 330px; gap:16px; padding:16px 24px; align-items:start; max-width:1600px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--brd); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(27,59,68,.04); }
+    .card-title { font-size:13px; font-weight:800; text-transform:uppercase; color:var(--mut); letter-spacing:.4px; margin-bottom:12px; }
+    
+    /* LEFT COLUMN */
+    .block-item { border:1px solid var(--brd); border-radius:10px; padding:10px 12px; margin-bottom:8px; cursor:pointer; background:#fafcfd; }
+    .block-item:hover { border-color:#9ec5cf; }
+    .block-item.active { border-color:var(--acc); background:var(--soft); box-shadow:0 2px 6px rgba(38,104,115,.12); }
+    .block-item.disabled { opacity:0.45; background:#f1f5f9; border-style:dashed; }
+    .b-badge { display:inline-block; background:var(--head); color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; margin-right:6px; }
+    .blk-preset-sel { width:100%; margin-top:7px; padding:6px 8px; font-size:12px; font-weight:600; border:1px solid var(--brd); border-radius:6px; background:#fff; color:var(--head); outline:none; }
+    .blk-preset-sel:disabled { cursor:not-allowed; background:#e2e8f0; color:#64748b; }
+    .btn-main { width:100%; background:var(--acc); color:#fff; border:none; padding:11px; font-size:13px; font-weight:700; border-radius:8px; margin-top:6px; }
+    .btn-main:hover { filter:brightness(1.08); }
+    .btn-out { width:100%; background:#fff; color:var(--txt); border:1px solid var(--brd); padding:9px; font-size:13px; font-weight:600; border-radius:8px; margin-top:6px; }
+    .btn-out:hover { background:#f8fafc; }
+    .btn-red { width:100%; background:#fff5f5; color:var(--red); border:1px solid #fecaca; padding:9px; font-size:13px; font-weight:600; border-radius:8px; margin-top:6px; }
+    /* CENTER & RIGHT COLUMNS */
+    .ex { border:1px solid var(--brd); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:#fff; }
+    .ex.blk { background:var(--red-bg); border-color:#fca5a5; }
+    .ex-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .pill { background:#eef3f5; color:#3b5963; font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px; margin-left:6px; }
+    .meta { font-size:12px; color:var(--mut); margin-top:4px; }
+    .warn-box { display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fee2e2; border:1px solid #fca5a5; border-radius:8px; padding:7px 10px; margin-top:8px; }
+    .warn-txt { font-size:12px; color:#b91c1c; font-weight:700; }
+    .btn-replace { background:var(--red); color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:700; white-space:nowrap; }
+    .sets { display:flex; align-items:center; gap:12px; margin-top:10px; padding-top:8px; border-top:1px dashed var(--brd); font-size:12px; color:var(--mut); flex-wrap:wrap; }
+    .set-box { background:#f4f7f8; border:1px solid var(--brd); padding:4px 10px; border-radius:6px; font-weight:600; color:var(--txt); }
+    .set-box input { width:38px; border:none; background:transparent; font-weight:700; text-align:center; color:var(--acc); }
+    
+    .tl-row { margin-bottom:12px; }
+    .tl-hint { font-size:11px; color:var(--mut); margin-top:2px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:5px; }
+    .tl-btn { background:#f8fafb; border:1px solid var(--brd); padding:9px 4px; font-size:12px; font-weight:600; color:var(--mut); border-radius:8px; }
+    .tl-btn.a0 { background:var(--green-bg); border-color:var(--green); color:#15803d; }
+    .tl-btn.a1 { background:var(--yellow-bg); border-color:var(--yellow); color:#b45309; }
+    .tl-btn.a2 { background:var(--red-bg); border-color:var(--red); color:#b91c1c; }
+    .test-box { border:1px solid var(--brd); border-radius:8px; padding:9px 10px; margin-bottom:8px; background:#fafcfd; }
+    
+    /* MODALS */
+    .modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:100; align-items:center; justify-content:center; }
+    .modal.open { display:flex; }
+    .m-box { background:#fff; width:680px; max-height:85vh; border-radius:14px; display:flex; flex-direction:column; overflow:hidden; margin: 0 10px; }
+    .m-head { padding:14px 18px; border-bottom:1px solid var(--brd); display:flex; justify-content:space-between; align-items:center; font-weight:700; }
+    .m-body { padding:16px; overflow-y:auto; }
+
+    /* STICKY & MOBILE TABS */
+    .mob-tabs { display:none; }
+    @media (min-width: 1025px) {
+      .col-left, .col-right { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    }
+    @media (max-width: 1024px) {
+      body { padding-bottom: 68px; }
+      .layout { grid-template-columns: 1fr; padding: 12px; }
+      .ctrls { margin-top: 8px; width: 100%; }
+      .mob-tabs { display:grid; grid-template-columns:repeat(3,1fr); position:fixed; bottom:0; left:0; right:0; background:var(--head); z-index:90; border-top:1px solid #3d6d7a; }
+      .mob-tabs button { background:none; border:none; color:#9ec5cf; padding:14px 6px; font-weight:700; font-size:12px; border-radius:0; }
+      .mob-tabs button.active { color:#fff; background:var(--acc); }
+      .col-left, .col-center, .col-right { display:none; }
+      .col-left.mob-show, .col-center.mob-show, .col-right.mob-show { display:block; }
+    }
+    @media print { 
+      body { background:#fff; padding:0; }
+      header { background:#fff; color:#000; border-bottom:2px solid #1b3b44; padding:0 0 10px 0; margin-bottom:14px; }
+      .sub { color:#64748b; }
+      .ctrls, .col-left, .col-right, .btn-replace, .mob-tabs, .no-print { display:none !important; } 
+      .layout, .col-center { display:block !important; padding:0; }
+      .card, .ex { box-shadow:none; border:1px solid #cbd5e1; break-inside:avoid; }
+      .set-box { border:none; background:transparent; padding:0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="sub">ILOVEPILATES // ADAPTIVE OS V4.5</div>
+      <h1>Конструктор сессии</h1>
+    </div>
+    <div class="ctrls">
+      <select id="clientSel" class="h-sel" onchange="switchClient()"></select>
+      <button type="button" class="h-btn" onclick="addClient()">+ Клиент</button>
+      <select id="phaseSel" class="h-sel" onchange="setPhase(this.value)">
+        <option value="1">Фаза: 1. Подготовительная</option>
+        <option value="2">Фаза: 2. Спец-подготовительная</option>
+        <option value="3">Фаза: 3. Пиковая (Romana's)</option>
+        <option value="4">Фаза: 4. Переходная (Release)</option>
+      </select>
+      <button type="button" class="h-btn" onclick="openHist()">История</button>
+      <button type="button" class="h-btn w" onclick="window.print()">Печать / PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <aside class="col-left" id="colLeft">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="card-title" style="margin-bottom:0;">Компоненты и школы</div>
+          <button type="button" id="showAllBlocksBtn" onclick="clearBlockFilter()" style="display:none;font-size:11px;font-weight:700;color:var(--acc);background:var(--soft);padding:4px 8px;border-radius:6px;border:none;">Все блоки</button>
+        </div>
+        <div id="blocksContainer"></div>
+        <button type="button" class="btn-main" id="rebuildBtn" onclick="autoBuild(true)">⚡ Собрать другой вариант</button>
+        <button type="button" class="btn-out" onclick="saveTpl()">+ Сохранить всю сессию</button>
+        <button type="button" class="btn-out" onclick="openTpls()">Мои шаблоны</button>
+        <button type="button" class="btn-red" onclick="resetSess()">Сбросить к стандарту</button>
+      </div>
+    </aside>
+
+    <!-- ЦЕНТРАЛЬНАЯ КОЛОНКА -->
+    <main class="col-center mob-show" id="colCenter">
+      <div class="card" id="banner" style="background:var(--green-bg);border-color:var(--green);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#15803d;" id="zTitle">ЗЕЛЕНАЯ ЗОНА</div>
+            <div style="font-size:12px;color:#166534;margin-top:3px;" id="zDesc">Окно восстановления: 24–48 ч</div>
+          </div>
+          <label class="no-print" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="sedChk" checked onchange="toggleSedentary()"> Новичок / сидячий (+24 ч)
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+          <strong style="font-size:16px;" id="blockHeader">План тренировки</strong>
+          <div class="no-print" style="display:flex;gap:8px;align-items:center;">
+            <button type="button" id="saveBlockPresetBtn" class="h-btn" style="background:var(--soft);color:var(--acc);border-color:var(--acc);display:none;" onclick="saveCurrentBlockAsMyPreset()">★ Сохранить в «Мой пресет» блока</button>
+            <button type="button" class="h-btn" style="background:var(--acc);" onclick="openCat()">+ Упражнение</button>
+          </div>
+        </div>
+        <div id="sessList"></div>
+      </div>
+    </main>
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <aside class="col-right" id="colRight">
+      <div class="card">
+        <div class="card-title">1. Скрининг «Светофор»</div>
+        <div id="tlBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">2. Тесты пилатеса</div>
+        <div class="meta" style="margin-bottom:8px;">Выбор <b>2 (Red Flag)</b> убирает опасные, выбор <b>1 (Регресс)</b> снижает нагрузку:</div>
+        <div id="testBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Сводка</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;"><span>Упражнений:</span><strong id="sumCnt">0 / 0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;"><span>Подходы (План):</span><strong id="sumSets">0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;"><span>Время:</span><strong id="sumTime">0 мин</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;"><span>Лимит. система:</span><strong id="sumLim">Нет</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;"><span>Окно восст.:</span><strong id="sumWin">24–48 ч</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Таймер отдыха</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong id="timerDisp" style="font-size:22px;color:var(--head);font-variant-numeric:tabular-nums;">00:00</strong>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="h-btn" style="padding:6px 10px;background:var(--acc);" onclick="startTimer(30)">30с</button>
+            <button type="button" class="h-btn" style="padding:6px 10px;background:var(--acc);" onclick="startTimer(45)">45с</button>
+            <button type="button" class="h-btn" style="padding:6px 10px;background:var(--acc);" onclick="startTimer(60)">60с</button>
+            <button type="button" class="h-btn" style="padding:6px 10px;background:var(--mut);" onclick="stopTimer()">✕</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- МОБИЛЬНЫЕ ВКЛАДКИ -->
+  <nav class="mob-tabs">
+    <button type="button" class="active" onclick="switchMobTab('colCenter', this)">Тренировка</button>
+    <button type="button" onclick="switchMobTab('colRight', this)">Светофор и Тесты</button>
+    <button type="button" onclick="switchMobTab('colLeft', this)">Блоки и Школы</button>
+  </nav>
+
+  <!-- МОДАЛКИ -->
+  <div class="modal" id="mCat">
+    <div class="m-box">
+      <div class="m-head"><span>База упражнений</span><button type="button" onclick="closeM('mCat')" style="border:none;background:none;font-size:22px;">&times;</button></div>
+      <div class="m-body">
+        <div id="schoolTabs" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+          <button type="button" class="h-btn" style="background:var(--acc);" onclick="setCatSchool('all', this)">Все</button>
+          <button type="button" class="h-btn" style="background:var(--mut);" onclick="setCatSchool('Romana\'s', this)">Romana's</button>
+          <button type="button" class="h-btn" style="background:var(--mut);" onclick="setCatSchool('Balanced Body', this)">Balanced Body</button>
+          <button type="button" class="h-btn" style="background:var(--mut);" onclick="setCatSchool('STOTT/Polestar', this)">STOTT / Polestar</button>
+        </div>
+        <input type="text" id="qIn" placeholder="Поиск по названию или оборудованию..." style="width:100%;padding:9px;border:1px solid var(--brd);margin-bottom:10px;border-radius:8px;" oninput="renderCat()">
+        <div id="catList"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="mRep">
+    <div class="m-box">
+      <div class="m-head"><span id="mRepTitle">Отчёт</span><button type="button" onclick="closeM('mRep')" style="border:none;background:none;font-size:22px;">&times;</button></div>
+      <div class="m-body" id="repBody"></div>
+    </div>
+  </div>
+  <script>
+    const TESTS = new Array(
+      { id:"t1", name:"[STOTT] Chest Lift", desc:"Провал: выдвижение подбородка, боль в шее, «домик».", tag:"loaded_neck_flexion", subId:6, subName:"Hundred Prep (голова на полу)" },
+      { id:"t2", name:"[STOTT] Стабильность лопаток", desc:"Провал: крыловидность или зажим шеи в упоре.", tag:"wrist_axial_load", subId:8, subName:"Arm Work Supine (без упора)" },
+      { id:"t3", name:"[Polestar] Артикуляция", desc:"Провал: рывки или «плоские» зоны в Roll Down.", tag:"full_spinal_extension", subId:2, subName:"Bridging / Pelvic Curl" },
+      { id:"t4", name:"[Polestar] 3D-дыхание", desc:"Провал: расширение рёбер < 3 см, подъём плеч.", tag:"loaded_lateral_flexion", subId:1, subName:"Breathing & Pelvic Clock" },
+      { id:"t5", name:"[Balanced Body] Ротация", desc:"Провал: поворот < 45° или смещение таза.", tag:"loaded_spinal_rotation", subId:1, subName:"Breathing (мобилизация)" },
+      { id:"t6", name:"[Romana's] C-curve", desc:"Провал: перегрузка бёдер/шеи до 30 сек.", tag:"bilateral_leg_lowering", subId:7, subName:"Single Leg Stretch (высокий угол)" }
+    );
+    const BASE = new Array(
+      { id:1, b:1, n:"Breathing & Pelvic Clock", s:"STOTT/Polestar", e:"Mat", p:1, sp:"—", c:"Расширение нижних рёбер", r:new Array() },
+      { id:2, b:1, n:"Bridging / Pelvic Curl", s:"STOTT/Polestar", e:"Mat", p:1, sp:"—", c:"Артикуляция позвоночника", r:new Array() },
+      { id:3, b:1, n:"Hundred (Classical Prep)", s:"Romana's", e:"Mat", p:1, sp:"—", c:"Разогрев центра", r:new Array("loaded_neck_flexion") },
+      { id:4, b:1, n:"Footwork Alignment", s:"Balanced Body", e:"Reformer", p:1, sp:"2R+1B", c:"Выравнивание стоп", r:new Array() },
+      { id:5, b:1, n:"Spine Corrector Release", s:"STOTT/Polestar", e:"Barrel", p:4, sp:"—", c:"Декомпрессия", r:new Array() },
+      { id:6, b:2, n:"Hundred Prep & Scapular Glide", s:"STOTT/Polestar", e:"Mat", p:1, sp:"—", c:"Стабильность лопаток", r:new Array() },
+      { id:7, b:2, n:"Single Leg Stretch", s:"Balanced Body", e:"Mat", p:2, sp:"—", c:"Нейтраль таза", r:new Array() },
+      { id:8, b:2, n:"Arm Work Supine (Straps)", s:"Balanced Body", e:"Reformer", p:1, sp:"1R+1B", c:"Контроль плечевого пояса", r:new Array() },
+      { id:9, b:2, n:"Double Leg Stretch", s:"Romana's", e:"Mat", p:2, sp:"—", c:"Контроль поясницы", r:new Array("bilateral_leg_lowering") },
+      { id:10, b:2, n:"Saw", s:"Romana's", e:"Mat", p:1, sp:"—", c:"Седалищные кости прижаты", r:new Array("loaded_spinal_rotation") },
+      { id:11, b:3, n:"Single Leg Footwork", s:"Balanced Body", e:"Reformer", p:2, sp:"2R", c:"Работа одной ногой", r:new Array() },
+      { id:12, b:3, n:"Calf Raises", s:"Balanced Body", e:"Reformer", p:2, sp:"3R", c:"Подъёмы на носки", r:new Array() },
+      { id:13, b:3, n:"Feet in Straps (Circles)", s:"Balanced Body", e:"Reformer", p:1, sp:"2R", c:"Стабильный крестец", r:new Array() },
+      { id:14, b:3, n:"Side Kick Series", s:"Romana's", e:"Mat", p:1, sp:"—", c:"Изоляция ягодичных", r:new Array() },
+      { id:15, b:3, n:"Side Lying Hip Abduction", s:"STOTT/Polestar", e:"Mat", p:1, sp:"—", c:"Контроль нейтрали", r:new Array() },
+      { id:16, b:4, n:"The Roll Up", s:"Romana's", e:"Mat", p:3, sp:"—", c:"Полный подъём", r:new Array("loaded_neck_flexion") },
+      { id:17, b:4, n:"The Roll Over", s:"Romana's", e:"Mat", p:3, sp:"—", c:"Закидывание ног", r:new Array("bilateral_leg_lowering") },
+      { id:18, b:4, n:"Teaser", s:"Romana's", e:"Mat", p:3, sp:"—", c:"Баланс на крестце", r:new Array("loaded_neck_flexion", "bilateral_leg_lowering") },
+      { id:19, b:4, n:"Long Stretch", s:"Balanced Body", e:"Reformer", p:3, sp:"1R+1B", c:"Передняя зубчатая", r:new Array("wrist_axial_load") },
+      { id:20, b:4, n:"Swan Dive", s:"STOTT/Polestar", e:"Mat", p:2, sp:"—", c:"Разгибатели спины", r:new Array("full_spinal_extension") }
+    );
+    const VARIANTS = new Array(
+      { label:"Reformer Assist", equip:"Reformer", sp:"2R", pShift:0, onlyMat:true },
+      { label:"Cadillac", equip:"Cadillac", sp:"2Y", pShift:-1, onlyMat:false },
+      { label:"Chair", equip:"Chair", sp:"1 Top", pShift:1, onlyMat:false },
+      { label:"Spine Corrector", equip:"Barrel", sp:"—", pShift:0, onlyMat:true },
+      { label:"Magic Circle", equip:"Mat + Ring", sp:"—", pShift:0, onlyMat:true },
+      { label:"Foam Roller", equip:"Mat + Roller", sp:"—", pShift:0, onlyMat:true },
+      { label:"Single Arm Focus", equip:"Reformer", sp:"1R+1B", pShift:1, onlyMat:false },
+      { label:"Tempo Control", equip:"Mat / Reformer", sp:"2R", pShift:0, onlyMat:false },
+      { label:"Myofascial Release", equip:"Mat / Barrel", sp:"—", pShift:4, onlyMat:false }
+    );
+
+    let DB = BASE.slice();
+    let nid = 21;
+    for (let vr of VARIANTS) {
+      for (let o of BASE) {
+        if (vr.onlyMat && o.e === "Reformer") continue;
+        let calcPhase = vr.pShift === 4 ? 4 : Math.min(3, Math.max(1, o.p + vr.pShift));
+        DB.push({
+          id: nid++, b: vr.pShift === 4 ? 1 : o.b, n: o.n + " — " + vr.label, s: o.s,
+          e: vr.equip, p: calcPhase, sp: vr.sp, c: o.c,
+          r: vr.pShift === 4 ? new Array() : o.r 
+        });
+      }
+    }
+
+    const PHASE_CONFIG = {
+      1: { title: "Подготовительная фаза", activeBlocks: new Array(1, 2, 3), sets: 2, reps: 10, blocksMeta: {1:{name:"Дыхание", sub:"Окно: 0–24 ч"},2:{name:"Стабилизация", sub:"Нейтраль таза"},3:{name:"Опора ног", sub:"Контроль осей"},4:{name:"Пиковый Flow", sub:"Отключено"}} },
+      2: { title: "Спец-подготовительная", activeBlocks: new Array(1, 2, 3, 4), sets: 3, reps: 8, blocksMeta: {1:{name:"Дыхание", sub:"Зона 2"},2:{name:"Изолированный кор", sub:"Выносливость"},3:{name:"Силовая ног", sub:"Эксцентрика"},4:{name:"Интеграция", sub:"Координация"}} },
+      3: { title: "Пиковый Flow (Romana's)", activeBlocks: new Array(1, 2, 3, 4), sets: 1, reps: 6, blocksMeta: {1:{name:"Динамическая разминка", sub:"Поток без пауз"},2:{name:"Силовой контроль", sub:"Высокий темп"},3:{name:"Мощность на реформере", sub:"Нестабильная опора"},4:{name:"Пиковый Flow", sub:"Связки + ЦНС"}} },
+      4: { title: "Переходная (Release)", activeBlocks: new Array(1, 2), sets: 2, reps: 5, blocksMeta: {1:{name:"Декомпрессия", sub:"Снятие тонуса"},2:{name:"Мягкая артикуляция", sub:"Barrel / Ролл"},3:{name:"Силовая ног", sub:"Отключено"},4:{name:"Пиковый Flow", sub:"Отключено"}} }
+    };
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function defClient(nm) {
+      return { name: nm, phase: 2, sed: true, tl: {cns:0, fas:0, mot:0}, ts: {t1:0,t2:0,t3:0,t4:0,t5:0,t6:0}, blockPresets: {1:"all", 2:"all", 3:"all", 4:"all"}, sess: new Array(1, 2, 6, 7, 11, 13), customSets: {}, done: {}, hist: new Array() };
+    }
+
+    let dbClients = JSON.parse(localStorage.getItem("ilovepilates_v45") || "null") || {
+      anna: defClient("Анна К."), masya: defClient("Мася"), igor: defClient("Игорь В.")
+    };
+    let savedTpls = JSON.parse(localStorage.getItem("ilovepilates_tpls_v45") || "null") || new Array();
+    let myBlockPresets = JSON.parse(localStorage.getItem("ilovepilates_my_block_presets_v45") || "null") || {
+      "1": new Array(1, 2), "2": new Array(6, 8), "3": new Array(11, 13), "4": new Array(16, 18)
+    };
+    let curId = localStorage.getItem("ilovepilates_cur_client") || Object.keys(dbClients)[0];
+    let activeBlockFilter = 0;
+    let catSchoolFilter = "all";
+
+    function save() { localStorage.setItem("ilovepilates_v45", JSON.stringify(dbClients)); localStorage.setItem("ilovepilates_cur_client", curId); }
+    function cl() {
+      let c = dbClients[curId];
+      if (!c) { c = defClient("Клиент"); dbClients[curId] = c; }
+      if (!c.ts) c.ts = {t1:0,t2:0,t3:0,t4:0,t5:0,t6:0};
+      if (!c.customSets) c.customSets = {};
+      if (!c.done) c.done = {};
+      if (!c.hist) c.hist = new Array();
+      if (!Array.isArray(c.sess)) c.sess = new Array(1, 2, 6, 7, 11, 13);
+      if (!c.blockPresets) c.blockPresets = {1:"all", 2:"all", 3:"all", 4:"all"};
+      return c;
+    }
+
+    function getBlockedTags() {
+      const c = cl();
+      const blocked = new Set();
+      TESTS.forEach(t => { if (c.ts[t.id] === 2) blocked.add(t.tag); });
+      return blocked;
+    }
+    function getSubstitute(ex) {
+      const c = cl();
+      for (let t of TESTS) { if (c.ts[t.id] === 2 && ex.r.includes(t.tag)) return t.subName; }
+      return "Базовая прогрессия Фазы 1";
+    }
+    function getSubstituteId(ex) {
+      const c = cl();
+      for (let t of TESTS) { if (c.ts[t.id] === 2 && ex.r.includes(t.tag)) return t.subId; }
+      return null;
+    }
+    function isBlocked(ex) {
+      const blockedTags = getBlockedTags();
+      return ex.r && ex.r.some(tag => blockedTags.has(tag));
+    }
+    function getEffectivePhase() {
+      const c = cl();
+      const mx = Math.max(c.tl.cns, c.tl.fas, c.tl.mot);
+      if (mx === 2) return 4;
+      if (mx === 1) return Math.min(c.phase, 2);
+      return c.phase;
+    }
+    function getRecoveryWindow() {
+      const c = cl();
+      const mx = Math.max(c.tl.cns, c.tl.fas, c.tl.mot);
+      const hasRedFlags = Object.values(c.ts).includes(2);
+      let base = "24–48 ч";
+      if (mx === 2 || hasRedFlags) base = "72–96 ч";
+      else if (mx === 1) base = "48–72 ч";
+      if (c.sed) {
+        if (base === "24–48 ч") base = "48–72 ч";
+        else if (base === "48–72 ч") base = "72–96 ч";
+        else base = "96–120 ч";
+      }
+      return base;
+    }
+    function getExercisesForBlock(blockNum, presetVal, shuffleMode = false) {
+      const c = cl();
+      const effPhase = getEffectivePhase();
+      let result = new Array();
+
+      if (presetVal === "my" && !shuffleMode) {
+        const saved = myBlockPresets[String(blockNum)] || new Array();
+        saved.forEach(id => {
+          const item = DB.find(x => x.id === id);
+          if (item && !isBlocked(item)) result.push(item.id);
+        });
+        if (result.length > 0) return result;
+      }
+
+      let safe = DB.filter(o => o.b === blockNum && !isBlocked(o));
+
+      if (effPhase === 4) {
+        let rel = safe.filter(o => o.p === 4 || o.p === 1);
+        if (rel.length > 0) safe = rel;
+      } else {
+        let phaseSafe = safe.filter(o => o.p <= effPhase);
+        if (phaseSafe.length > 0) safe = phaseSafe;
+      }
+
+      if (presetVal !== "all" && presetVal !== "my") {
+        let schoolSafe = safe.filter(o => o.s.includes(presetVal));
+        if (schoolSafe.length > 0) safe = schoolSafe;
+      }
+
+      safe.sort((a, b) => {
+        let scoreA = 0, scoreB = 0;
+        if (effPhase === 4) {
+          if (a.p === 4) scoreA += 10;
+          if (b.p === 4) scoreB += 10;
+        }
+        if (c.tl.fas >= 1) {
+          if (a.e.includes("Barrel") || a.e.includes("Roller")) scoreA += 5;
+          if (b.e.includes("Barrel") || b.e.includes("Roller")) scoreB += 5;
+        }
+        if (c.tl.mot >= 1) {
+          if (a.e.includes("Reformer") || a.e.includes("Cadillac")) scoreA += 5;
+          if (b.e.includes("Reformer") || b.e.includes("Cadillac")) scoreB += 5;
+        }
+        return scoreB - scoreA;
+      });
+
+      if (shuffleMode && safe.length > 2) {
+        let pool = safe.slice(0, Math.min(8, safe.length));
+        let fresh = pool.filter(o => !c.sess.includes(o.id));
+        if (fresh.length >= 2) pool = fresh;
+        pool.sort(() => Math.random() - 0.5);
+        safe = pool;
+      }
+
+      if (safe.length > 0) result.push(safe[0].id);
+      if (safe.length > 1) result.push(safe[1].id);
+      return result;
+    }
+
+    function changeBlockPreset(blockNum, presetVal) {
+      if (!PHASE_CONFIG[getEffectivePhase()].activeBlocks.includes(blockNum)) return;
+      const c = cl();
+      c.blockPresets[blockNum] = presetVal;
+      let kept = c.sess.filter(id => {
+        const ex = DB.find(x => x.id === id);
+        if (ex && ex.b === blockNum) { delete c.customSets[id]; delete c.done[id]; return false; }
+        return Boolean(ex);
+      });
+      c.sess = kept.concat(getExercisesForBlock(blockNum, presetVal, false));
+      save(); renderSess();
+    }
+
+    function saveCurrentBlockAsMyPreset() {
+      if (activeBlockFilter === 0) return;
+      const c = cl();
+      const blockIds = c.sess.filter(id => { const ex = DB.find(x => x.id === id); return ex && ex.b === activeBlockFilter; });
+      if (blockIds.length === 0) { alert("В блоке Б" + activeBlockFilter + " нет упражнений."); return; }
+      myBlockPresets[String(activeBlockFilter)] = blockIds;
+      localStorage.setItem("ilovepilates_my_block_presets_v45", JSON.stringify(myBlockPresets));
+      c.blockPresets[activeBlockFilter] = "my";
+      save(); renderBlocksSidebar();
+      alert("Пресет для блока Б" + activeBlockFilter + " сохранён!");
+    }
+
+    function renderBlocksSidebar() {
+      const c = cl();
+      const effPhase = getEffectivePhase();
+      const pCfg = PHASE_CONFIG[effPhase] || PHASE_CONFIG[2];
+      let html = "";
+      for (let b = 1; b <= 4; b++) {
+        const isEnabled = pCfg.activeBlocks.includes(b);
+        const isSelected = activeBlockFilter === b;
+        const meta = pCfg.blocksMeta[b];
+        const curPreset = c.blockPresets[b] || "all";
+        html += `<div class="block-item ${isSelected?'active':''} ${!isEnabled?'disabled':''}" onclick="selectBlock(${b})">
+          <div><span class="b-badge">Б${b}</span><strong>${meta.name}</strong></div>
+          <div class="meta">${meta.sub}</div>
+          <select class="blk-preset-sel" ${!isEnabled?'disabled':''} onclick="event.stopPropagation()" onchange="changeBlockPreset(${b}, this.value)">
+            <option value="all" ${curPreset==="all"?"selected":""}>Школа Б${b}: Все школы</option>
+            <option value="Romana's" ${curPreset==="Romana's"?"selected":""}>Школа Б${b}: Romana's</option>
+            <option value="Balanced Body" ${curPreset==="Balanced Body"?"selected":""}>Школа Б${b}: Balanced Body</option>
+            <option value="STOTT/Polestar" ${curPreset==="STOTT/Polestar"?"selected":""}>Школа Б${b}: STOTT / Polestar</option>
+            <option value="my" ${curPreset==="my"?"selected":""}>★ Б${b}: Мой пресет</option>
+          </select>
+        </div>`;
+      }
+      document.getElementById("blocksContainer").innerHTML = html;
+      document.getElementById("showAllBlocksBtn").style.display = activeBlockFilter > 0 ? "inline-block" : "none";
+      document.getElementById("saveBlockPresetBtn").style.display = activeBlockFilter > 0 ? "inline-block" : "none";
+    }
+
+    function renderScreen() {
+      const c = cl();
+      const tls = new Array(
+        { k:"cns", t:"ЦНС и сон:", hint:"0: сон ≥7 ч • 1: стресс / сон 6 ч • 2: истощение" },
+        { k:"fas", t:"Фасции и связки:", hint:"0: норма • 1: натяжение • 2: боль / спазм" },
+        { k:"mot", t:"Моторная проба (Roll Down):", hint:"0: плавно • 1: рывок/сбой • 2: потеря баланса" }
+      );
+      let h = "";
+      tls.forEach(it => {
+        const val = c.tl[it.k] || 0;
+        h += `<div class="tl-row"><strong style="font-size:12px;">${it.t}</strong><div class="tl-hint">${it.hint}</div><div class="grid3">
+          <button type="button" class="tl-btn ${val===0?'a0':''}" onclick="setTL('${it.k}', 0)">0 Норма</button>
+          <button type="button" class="tl-btn ${val===1?'a1':''}" onclick="setTL('${it.k}', 1)">1 Стресс</button>
+          <button type="button" class="tl-btn ${val===2?'a2':''}" onclick="setTL('${it.k}', 2)">2 Red Flag</button>
+        </div></div>`;
+      });
+      document.getElementById("tlBox").innerHTML = h;
+
+      h = "";
+      TESTS.forEach(t => {
+        const sv = c.ts[t.id] || 0;
+        h += `<div class="test-box"><strong style="font-size:12px;">${t.name}</strong><div class="meta" style="font-size:11px;">${t.desc}</div>
+        <div class="grid3">
+          <button type="button" class="tl-btn ${sv===0?'a0':''}" onclick="setTS('${t.id}', 0)">0 Норма</button>
+          <button type="button" class="tl-btn ${sv===1?'a1':''}" onclick="setTS('${t.id}', 1)">1 Регресс</button>
+          <button type="button" class="tl-btn ${sv===2?'a2':''}" onclick="setTS('${t.id}', 2)">2 Red Flag</button>
+        </div></div>`;
+      });
+      document.getElementById("testBox").innerHTML = h;
+    }
+    function renderSess() {
+      const c = cl();
+      const effPhase = getEffectivePhase();
+      const pCfg = PHASE_CONFIG[effPhase];
+      let baseSets = pCfg.sets, baseReps = pCfg.reps;
+      const mx = Math.max(c.tl.cns, c.tl.fas, c.tl.mot);
+      const redFlagsCount = Object.values(c.ts).filter(v => v === 2).length;
+      const regressionCount = Object.values(c.ts).filter(v => v === 1).length;
+
+      if (mx === 2) { baseSets = 1; baseReps = 5; }
+      else if (mx === 1) { baseSets = Math.max(1, baseSets - 1); baseReps = Math.max(5, baseReps - 2); }
+      if (redFlagsCount > 0 && mx < 2) baseSets = Math.max(1, baseSets - 1);
+      if (regressionCount > 0 && mx < 2 && redFlagsCount === 0) baseReps = Math.max(4, baseReps - 2);
+      if (c.sed && baseSets > 1) baseSets = baseSets - 1;
+
+      document.getElementById("blockHeader").textContent = activeBlockFilter > 0 ? `Б${activeBlockFilter}: ${pCfg.blocksMeta[activeBlockFilter].name}` : pCfg.title;
+      let h = "", doneCnt = 0, visibleCnt = 0, totalSets = 0;
+
+      if (regressionCount > 0 && mx < 2 && redFlagsCount === 0) {
+        h += `<div style="background:var(--yellow-bg);border:1px solid var(--yellow);color:#b45309;padding:10px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:12px;">⚠️ Активен режим регрессии (тесты 1). Уменьшите амплитуду и повторения.</div>`;
+      }
+
+      const sortedIds = c.sess.slice().sort((a,b) => (DB.find(x => x.id === a)?.b || 9) - (DB.find(x => x.id === b)?.b || 9));
+      sortedIds.forEach(id => {
+        const o = DB.find(x => x.id === id);
+        if (!o) return;
+        const isD = !!c.done[o.id];
+        if (isD) doneCnt++;
+        const savedS = c.customSets[o.id] || {};
+        const pSets = savedS.ps !== undefined ? savedS.ps : baseSets;
+        const pReps = savedS.pr !== undefined ? savedS.pr : baseReps;
+        const fSets = savedS.fs !== undefined ? savedS.fs : baseSets;
+        const fReps = savedS.fr !== undefined ? savedS.fr : baseReps;
+        totalSets += (Number(pSets) || 1);
+
+        if (activeBlockFilter > 0 && o.b !== activeBlockFilter) return;
+        visibleCnt++;
+        const blocked = isBlocked(o);
+        h += `<div class="ex ${blocked ? 'blk' : ''}">
+          <div class="ex-top">
+            <div>
+              <span class="b-badge" style="background:var(--acc);">Б${o.b}</span>
+              <strong>${visibleCnt}. ${blocked ? '🔒 ' : ''}${o.n}</strong><span class="pill">${o.s}</span>
+              <div class="meta">${o.c} (${o.e}, пружины: ${o.sp})</div>
+            </div>
+            <button type="button" class="no-print" onclick="delEx(${o.id})" style="border:none;background:none;color:var(--mut);font-weight:700;padding:4px 8px;">✕</button>
+          </div>`;
+        if (blocked) {
+          h += `<div class="warn-box"><div class="warn-txt">⚠️ Red Flag! Замена: ${getSubstitute(o)}</div><button type="button" class="btn-replace" onclick="replaceEx(${o.id})">🔄 Заменить</button></div>`;
+        }
+        h += `<div class="sets">
+          <span class="set-box">ПЛАН <input type="number" inputmode="numeric" min="1" value="${pSets}" onchange="updateSet(${o.id},'ps',this.value)"> × <input type="number" inputmode="numeric" min="1" value="${pReps}" onchange="updateSet(${o.id},'pr',this.value)"> повт</span>
+          <span class="set-box">ФАКТ <input type="number" inputmode="numeric" min="0" value="${fSets}" onchange="updateSet(${o.id},'fs',this.value)"> × <input type="number" inputmode="numeric" min="0" value="${fReps}" onchange="updateSet(${o.id},'fr',this.value)"> повт</span>
+          <label class="no-print" style="margin-left:auto;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${isD?'checked':''} onchange="togDone(${o.id})"> Вып.</label>
+        </div></div>`;
+      });
+
+      if (visibleCnt === 0) {
+        const msg = activeBlockFilter > 0 ? `В блоке Б${activeBlockFilter} нет упражнений.` : `План тренировки пуст. Нажмите «+ Упражнение» или «Собрать другой вариант».`;
+        h = `<div style="text-align:center;padding:24px;color:var(--mut);font-size:13px;">${msg}</div>`;
+      } else {
+        h += `<button type="button" class="btn-main no-print" style="margin-top:8px;background:var(--green);" onclick="finishWorkout()">✅ Завершить сессию и записать в историю</button>`;
+      }
+      document.getElementById("sessList").innerHTML = h;
+      document.getElementById("sumCnt").textContent = `${doneCnt} / ${c.sess.length}`;
+      document.getElementById("sumSets").textContent = totalSets;
+      document.getElementById("sumTime").textContent = totalSets === 0 ? "0 мин" : `~${Math.max(10, Math.round(totalSets * 2.5))} мин`;
+      document.getElementById("sumWin").textContent = getRecoveryWindow();
+    }
+
+    function finishWorkout() {
+      const c = cl();
+      const doneIds = c.sess.filter(id => c.done[id]);
+      if (doneIds.length === 0) { alert("Отметьте галочкой «Вып.» хотя бы одно упражнение перед завершением."); return; }
+      const now = new Date().toLocaleDateString("ru-RU", { day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit" });
+      const exNames = doneIds.map(id => (DB.find(x => x.id === id) || {}).n).filter(Boolean);
+      c.hist.unshift({ date: now, zone: document.getElementById("zTitle").textContent, count: doneIds.length, exercises: exNames });
+      c.done = {}; save(); renderSess();
+      alert(`Сессия (${doneIds.length} упр.) записана в историю клиента!`);
+    }
+
+    function updBanner() {
+      const c = cl();
+      const mx = Math.max(c.tl.cns, c.tl.fas, c.tl.mot);
+      const hasRedFlags = Object.values(c.ts).includes(2);
+      const hasRegressions = Object.values(c.ts).includes(1);
+      const b = document.getElementById("banner"), t = document.getElementById("zTitle"), d = document.getElementById("zDesc"), limEl = document.getElementById("sumLim");
+      const effPhase = getEffectivePhase(), recWin = getRecoveryWindow();
+      document.getElementById("phaseSel").value = effPhase;
+      document.getElementById("sedChk").checked = c.sed;
+
+      if (mx === 2 || hasRedFlags) {
+        b.style.background = "var(--red-bg)"; b.style.borderColor = "var(--red)"; t.style.color = "#b91c1c";
+        if (mx === 2) { t.textContent = "КРАСНАЯ ЗОНА — Релиз (Фаза 4)"; d.textContent = `Окно: ${recWin} • Лимит: Связки + ЦНС`; limEl.textContent = "Связки + ЦНС"; }
+        else { t.textContent = "RED FLAG (Тесты) — Опасные упражнения заблокированы"; d.textContent = `Окно: ${recWin} • Биомеханические ограничения`; limEl.textContent = "Биомеханика"; }
+      } else if (mx === 1 || hasRegressions) {
+        b.style.background = "var(--yellow-bg)"; b.style.borderColor = "var(--yellow)"; t.style.color = "#b45309";
+        t.textContent = "ЖЕЛТАЯ ЗОНА — Снижение нагрузки"; d.textContent = `Окно: ${recWin} • Лимит: Сухожилия + ЦНС`; limEl.textContent = "Сухожилия + ЦНС";
+      } else {
+        b.style.background = "var(--green-bg)"; b.style.borderColor = "var(--green)"; t.style.color = "#15803d";
+        t.textContent = "ЗЕЛЕНАЯ ЗОНА — Полная нагрузка"; d.textContent = `Окно: ${recWin} • Фаза: ${effPhase}`; limEl.textContent = "Нет";
+      }
+    }
+    function syncSessWithTrafficLight() {
+      const c = cl();
+      const effPhase = getEffectivePhase();
+      const pCfg = PHASE_CONFIG[effPhase];
+      let nextSess = new Array();
+
+      pCfg.activeBlocks.forEach(b => {
+        let validInBlock = c.sess.filter(id => {
+          const ex = DB.find(x => x.id === id);
+          if (!ex || ex.b !== b || isBlocked(ex)) return false;
+          if (effPhase === 4) return (ex.p === 4 || ex.p === 1);
+          return ex.p <= effPhase;
+        });
+
+        if (validInBlock.length === 0) {
+          validInBlock = getExercisesForBlock(b, c.blockPresets[b] || "all", false);
+        }
+
+        nextSess = nextSess.concat(validInBlock);
+      });
+
+      c.sess = nextSess;
+    }
+
+    function setTL(k, v) {
+      cl().tl[k] = Number(v);
+      cl().customSets = {};
+      activeBlockFilter = 0;
+      syncSessWithTrafficLight();
+      save(); renderScreen(); updBanner(); renderBlocksSidebar(); renderSess();
+    }
+
+    function setTS(k, v) {
+      cl().ts[k] = Number(v);
+      cl().customSets = {};
+      save(); renderScreen();
+      if (v === 2) pruneUnsafeExercises();
+      else renderSess();
+      updBanner();
+    }
+
+    function pruneUnsafeExercises() {
+      const c = cl(); let changed = false; const newSess = new Array();
+      c.sess.forEach(id => {
+        const ex = DB.find(x => x.id === id);
+        if (!ex) return;
+        if (isBlocked(ex)) { changed = true; const subId = getSubstituteId(ex); if (subId && !newSess.includes(subId)) newSess.push(subId); }
+        else if (!newSess.includes(id)) newSess.push(id);
+      });
+      if (changed) { c.sess = newSess; save(); } renderSess();
+    }
+
+    function updateSet(id, field, val) { let n = Math.max(0, parseInt(val) || 0); const c = cl(); if (!c.customSets[id]) c.customSets[id] = {}; c.customSets[id][field] = n; save(); renderSess(); }
+
+    function autoBuild(shuffleMode = false) {
+      const c = cl(); const pCfg = PHASE_CONFIG[getEffectivePhase()]; let rebuilt = new Array();
+      pCfg.activeBlocks.forEach(b => { rebuilt = rebuilt.concat(getExercisesForBlock(b, c.blockPresets[b] || "all", shuffleMode)); });
+      c.sess = rebuilt; c.customSets = {}; c.done = {}; save(); renderBlocksSidebar(); renderSess(); updBanner();
+      const btn = document.getElementById("rebuildBtn");
+      if (btn && shuffleMode) {
+        btn.textContent = "✓ Новый вариант собран!";
+        btn.style.background = "var(--green)";
+        setTimeout(() => { btn.textContent = "⚡ Собрать другой вариант"; btn.style.background = ""; }, 1100);
+      }
+    }
+
+    function replaceEx(id) {
+      const c = cl(); const ex = DB.find(x => x.id === id); if (!ex) return;
+      const subId = getSubstituteId(ex);
+      if (subId) {
+        const idx = c.sess.indexOf(id);
+        if (idx !== -1) { if (c.sess.includes(subId)) c.sess.splice(idx, 1); else c.sess[idx] = subId; }
+        delete c.done[id]; delete c.customSets[id]; save(); renderSess();
+      } else delEx(id);
+    }
+
+    function selectBlock(b) { if (activeBlockFilter !== b && !PHASE_CONFIG[getEffectivePhase()].activeBlocks.includes(b)) return; activeBlockFilter = activeBlockFilter === b ? 0 : b; renderBlocksSidebar(); renderSess(); }
+    function clearBlockFilter() { activeBlockFilter = 0; renderBlocksSidebar(); renderSess(); }
+    function setPhase(p) { cl().phase = Number(p); activeBlockFilter = 0; cl().customSets = {}; save(); updBanner(); renderBlocksSidebar(); autoBuild(false); }
+    function toggleSedentary() { cl().sed = document.getElementById("sedChk").checked; cl().customSets = {}; save(); updBanner(); renderSess(); }
+    function togDone(id) { const c = cl(); c.done[id] = !c.done[id]; save(); renderSess(); }
+    function delEx(id) { const c = cl(); c.sess = c.sess.filter(x => x !== id); delete c.customSets[id]; delete c.done[id]; save(); renderSess(); }
+
+    /* БАЗА УПРАЖНЕНИЙ */
+    function openCat() { document.getElementById("mCat").classList.add("open"); document.getElementById("qIn").value = ""; renderCat(); }
+    function closeM(id) { document.getElementById(id).classList.remove("open"); }
+    function setCatSchool(sc, btn) {
+      catSchoolFilter = sc;
+      document.querySelectorAll("#schoolTabs button").forEach(b => b.style.background = "var(--mut)");
+      btn.style.background = "var(--acc)";
+      renderCat();
+    }
+    function renderCat() {
+      const q = document.getElementById("qIn").value.toLowerCase();
+      let h = "";
+      DB.forEach(o => {
+        if (activeBlockFilter > 0 && o.b !== activeBlockFilter && !q) return;
+        if (catSchoolFilter !== "all" && !o.s.includes(catSchoolFilter)) return;
+        if (o.n.toLowerCase().includes(q) || o.s.toLowerCase().includes(q) || o.e.toLowerCase().includes(q)) {
+          const blocked = isBlocked(o), added = cl().sess.includes(o.id);
+          h += `<div class="ex ${blocked ? 'blk' : ''}"><div class="ex-top"><div>
+            <span class="b-badge" style="background:var(--acc);">Б${o.b}</span><strong>${blocked ? '🔒 ' : ''}${o.n}</strong>
+            <div class="meta">${o.s} • ${o.e} • Фаза ${o.p}</div>
+            ${blocked ? `<div class="warn-txt" style="font-size:11px;margin-top:4px;">Замена: ${getSubstitute(o)}</div>` : ''}
+          </div><button type="button" class="h-btn" style="background:${added?'var(--mut)':'var(--acc)'};" onclick="addEx(${o.id})">${added?'✓ В плане':'+ В план'}</button></div></div>`;
+        }
+      });
+      document.getElementById("catList").innerHTML = h || '<div class="meta">Ничего не найдено.</div>';
+    }
+    function addEx(id) { if (!cl().sess.includes(id)) cl().sess.push(id); save(); renderSess(); closeM("mCat"); }
+    /* ШАБЛОНЫ И ИСТОРИЯ */
+    function resetSess() {
+      if (!confirm("Сбросить все настройки клиента, тесты и сессию к стандарту?")) return;
+      const oldHist = dbClients[curId].hist || new Array();
+      dbClients[curId] = defClient(dbClients[curId].name);
+      dbClients[curId].hist = oldHist;
+      activeBlockFilter = 0; 
+      save(); 
+      switchClient();
+    }
+
+    function saveTpl() { 
+      const nm = prompt("Имя шаблона:"); 
+      if (!nm) return; 
+      savedTpls.push({ name: nm, ids: cl().sess.slice() }); 
+      localStorage.setItem("ilovepilates_tpls_v45", JSON.stringify(savedTpls)); 
+      alert("Сохранено!"); 
+    }
+
+    function openTpls() {
+      document.getElementById("mRepTitle").textContent = "Мои шаблоны";
+      let h = savedTpls.map((t, i) => `<div class="ex"><div class="ex-top"><div><strong>${esc(t.name)}</strong><div class="meta">Упражнений: ${t.ids.length}</div></div><button type="button" class="h-btn" onclick="cl().sess=savedTpls[${i}].ids.slice();save();renderSess();closeM('mRep')">Загрузить</button></div></div>`).join("");
+      document.getElementById("repBody").innerHTML = h || "<div class='meta'>Нет сохранённых шаблонов.</div>";
+      document.getElementById("mRep").classList.add("open");
+    }
+
+    function openHist() {
+      const c = cl();
+      document.getElementById("mRepTitle").textContent = `История: ${esc(c.name)}`;
+      let h = c.hist.map(x => `<div class="ex"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.date)}</strong><span class="pill">${x.count} упр.</span></div><div class="meta" style="margin-top:4px;">${esc(x.zone)}</div>${x.exercises ? `<div style="font-size:12px;margin-top:6px;">${x.exercises.map(esc).join(", ")}</div>` : ''}</div>`).join("");
+      document.getElementById("repBody").innerHTML = h || "<div class='meta'>История тренировок пока пуста.</div>";
+      document.getElementById("mRep").classList.add("open");
+    }
+    /* УПРАВЛЕНИЕ КЛИЕНТАМИ */
+    function initClients() {
+      const sel = document.getElementById("clientSel"); 
+      sel.innerHTML = "";
+      Object.keys(dbClients).forEach(id => { 
+        sel.innerHTML += `<option value="${id}" ${id===curId?'selected':''}>${esc(dbClients[id].name)}</option>`; 
+      });
+    }
+
+    function switchClient() { 
+      curId = document.getElementById("clientSel").value; 
+      activeBlockFilter = 0; 
+      save(); 
+      renderBlocksSidebar(); 
+      renderScreen(); 
+      updBanner(); 
+      renderSess(); 
+    }
+
+    function addClient() { 
+      const n = prompt("Имя клиента:"); 
+      if (!n) return; 
+      const id = "c_" + Date.now(); 
+      dbClients[id] = defClient(n); 
+      curId = id; 
+      save(); 
+      initClients(); 
+      switchClient(); 
+    }
+
+    /* ТАЙМЕР ОТДЫХА */
+    let timerInt = null;
+    function startTimer(sec) {
+      stopTimer();
+      let left = sec;
+      const disp = document.getElementById("timerDisp");
+      const upd = () => {
+        const m = String(Math.floor(left / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        disp.textContent = `${m}:${s}`;
+        disp.style.color = left <= 5 ? "var(--red)" : "var(--acc)";
+      };
+      upd();
+      timerInt = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          stopTimer();
+          disp.textContent = "Готово!";
+          disp.style.color = "var(--green)";
+        } else upd();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInt) clearInterval(timerInt);
+      timerInt = null;
+      const disp = document.getElementById("timerDisp");
+      disp.textContent = "00:00";
+      disp.style.color = "var(--head)";
+    }
+    /* МОБИЛЬНЫЕ ВКЛАДКИ */
+    function switchMobTab(colId, btn) {
+      document.querySelectorAll(".col-left, .col-center, .col-right").forEach(el => el.classList.remove("mob-show"));
+      document.getElementById(colId).classList.add("mob-show");
+      document.querySelectorAll(".mob-tabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* СТАРТ ПРИЛОЖЕНИЯ */
+    initClients(); 
+    renderBlocksSidebar(); 
+    renderScreen(); 
+    updBanner(); 
+    renderSess();
+  </script>
+</body>
+</html>
